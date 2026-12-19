@@ -1,0 +1,57 @@
+/* 디자인은 3단계에서 입힌다. 지금은 뼈대를 읽을 수 있을 정도의 기본값만 둔다. */
+
+:root {
+  /* 토큰 초안: 카드 이미지에서 색을 샘플링해 3단계에서 확정 */
+  --ow-blue: #0057a8;
+  --ow-green: #00a84f;
+  --ow-lime: #8dc63f;
+  --ink: #1b2b22;
+  --paper: #ffffff;
+  --mist: #f2f8f3;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  font-size: 18px;
+  line-height: 1.7;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+img { max-width: 100%; height: auto; }
+
+main, .site-footer, .nav { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+.section, .hero { padding: 48px 0; }
+
+.btn {
+  display: inline-block;
+  min-height: 48px;
+  padding: 10px 22px;
+  background: #00833d;
+  color: #fff;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+/* 키보드 사용자를 위한 건너뛰기 링크: 포커스가 올 때만 보인다 */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -64px;
+  padding: 10px 16px;
+  background: #fff;
+  color: var(--ink);
+  z-index: 10;
+}
+.skip-link:focus { top: 8px; }
+
+:focus-visible { outline: 3px solid var(--ow-blue); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
