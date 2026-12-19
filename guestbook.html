@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>축하 메시지 | NH올원더풀카드 10만좌 달성</title>
+  <meta name="description" content="NH올원더풀카드 10만좌 달성을 함께 축하하는 메시지를 남겨 주세요.">
+  <meta name="theme-color" content="#00A84F">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="site-header">
+    <nav class="nav" aria-label="주 메뉴">
+      <a class="logo" href="index.html">올원더풀 10만좌</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu">메뉴</button>
+      <ul class="menu" id="menu">
+        <li><a href="index.html#thanks">달성</a></li>
+        <li><a href="index.html#benefits">혜택</a></li>
+        <li><a href="index.html#howto">이용 방법</a></li>
+        <li><a href="guestbook.html" aria-current="page">축하 메시지</a></li>
+      </ul>
+      <a class="btn btn-small" href="index.html#benefits">혜택 보기</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="section" aria-labelledby="page-title">
+      <h1 id="page-title">축하 메시지</h1>
+      <p>올원더풀과 함께한 이야기나 축하의 말을 남겨 주세요.</p>
+
+      <form id="post-form" novalidate>
+        <p class="notice">
+          전화번호, 카드·계좌번호, 이메일 같은 개인정보는 적지 말아 주세요.
+          남겨 주신 메시지는 확인한 뒤에 공개됩니다.
+        </p>
+
+        <label class="form-field">
+          <span>이름 (닉네임)</span>
+          <input type="text" id="name" name="name" maxlength="20" autocomplete="nickname" required>
+          <span class="hint" id="name-count">0 / 20</span>
+        </label>
+
+        <label class="form-field">
+          <span>내용</span>
+          <textarea id="message" name="message" maxlength="200" required></textarea>
+          <span class="hint" id="message-count">0 / 200</span>
+        </label>
+
+        <!-- 함정 칸: 사람은 보지 못하고 자동 입력 프로그램만 채운다 -->
+        <div class="hp" aria-hidden="true">
+          <label>웹사이트 <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+
+        <button class="btn" type="submit" id="submit-btn">메시지 남기기</button>
+        <p id="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="section" aria-labelledby="list-title">
+      <h2 id="list-title">남겨 주신 메시지</h2>
+      <p id="list-status" role="status" aria-live="polite" data-state="wait">불러오는 중이에요.</p>
+      <ol id="message-list" class="message-list"></ol>
+      <button class="btn btn-line" type="button" id="more-btn" hidden>더 보기</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <section aria-labelledby="notice-title">
+      <h2 id="notice-title">유의사항</h2>
+      <ul>
+        <li>혜택에는 전월 이용 실적과 월 한도 등 조건이 있습니다.</li>
+        <li>카드 가입과 혜택 조건은 NH농협카드 공식 채널에서 확인해 주세요.</li>
+      </ul>
+    </section>
+    <p class="credit">이 페이지는 카드AX상품개발팀이 만든 10만좌 달성 기념 페이지이며, NH농협카드 공식 사이트가 아닙니다.</p>
+    <p class="admin-link"><a href="admin.html">관리자</a></p>
+  </footer>
+
+  <script src="site.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    const API = 'api/guestbook.php';
+    const form = document.getElementById('post-form');
+    const nameInput = document.getElementById('name');
+    const messageInput = document.getElementById('message');
+    const submitBtn = document.getElementById('submit-btn');
+    const formStatus = document.getElementById('form-status');
+    const list = document.getElementById('message-list');
+    const listStatus = document.getElementById('list-status');
+    const moreBtn = document.getElementById('more-btn');
+
+    let nextBefore = null;
+    let loading = false;
+
+    const setStatus = (el, text, state) => {
+      el.textContent = text;
+      el.dataset.state = state || '';
+    };
+
+    // 남은 글자 수
+    const bindCounter = (input, counterId, max) => {
+      const counter = document.getElementById(counterId);
+      const update = () => { counter.textContent = input.value.length + ' / ' + max; };
+      input.addEventListener('input', update);
+      update();
+    };
+    bindCounter(nameInput, 'name-count', 20);
+    bindCounter(messageInput, 'message-count', 200);
+
+    // 이름, 내용은 textContent로만 넣는다 (innerHTML 사용 금지).
+    const addItems = (items) => {
+      items.forEach((item) => {
+        const li = document.createElement('li');
+        const name = document.createElement('strong');
+        name.textContent = item.name;
+        const text = document.createElement('p');
+        text.textContent = item.message;
+        li.append(name, text);
+        list.append(li);
+      });
+    };
+
+    async function loadMore() {
+      if (loading) return;
+      loading = true;
+      moreBtn.disabled = true;
+      try {
+        const url = API + '?limit=20' + (nextBefore ? '&before=' + nextBefore : '');
+        const res = await fetch(url, { headers: { Accept: 'application/json' } });
+        const data = await res.json();
+        if (!res.ok || data.ok !== true) throw new Error('load');
+        addItems(data.items);
+        nextBefore = data.next_before;
+        moreBtn.hidden = !data.has_more;
+        if (list.children.length === 0) {
+          setStatus(listStatus, '아직 공개된 메시지가 없어요. 첫 번째 메시지를 남겨 주세요.', 'wait');
+        } else {
+          listStatus.textContent = '';
+        }
+      } catch (e) {
+        setStatus(listStatus, '지금은 메시지를 불러올 수 없어요. 잠시 뒤에 다시 시도해 주세요.', 'error');
+      } finally {
+        loading = false;
+        moreBtn.disabled = false;
+      }
+    }
+    moreBtn.addEventListener('click', loadMore);
+    loadMore();
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const name = nameInput.value.trim();
+      const message = messageInput.value.trim();
+      if (!name || !message) {
+        setStatus(formStatus, '이름과 내용을 모두 적어 주세요.', 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      setStatus(formStatus, '보내는 중이에요.', 'wait');
+      try {
+        const res = await fetch(API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ name, message, website: document.getElementById('website').value }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok === true) {
+          form.reset();
+          nameInput.dispatchEvent(new Event('input'));
+          messageInput.dispatchEvent(new Event('input'));
+          setStatus(formStatus, '소중한 메시지 감사합니다. 확인한 뒤에 공개됩니다.', 'ok');
+        } else {
+          // 서버가 보낸 안내 문장은 textContent로만 보여준다.
+          setStatus(formStatus, typeof data.error === 'string' ? data.error : '메시지를 남기지 못했어요. 잠시 뒤에 다시 시도해 주세요.', 'error');
+        }
+      } catch (e) {
+        setStatus(formStatus, '메시지를 남기지 못했어요. 잠시 뒤에 다시 시도해 주세요.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

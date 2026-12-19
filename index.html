@@ -25,7 +25,7 @@
         <li><a href="#thanks">달성</a></li>
         <li><a href="#benefits">혜택</a></li>
         <li><a href="#howto">이용 방법</a></li>
-        <li><a href="#messages">축하 메시지</a></li>
+        <li data-needs-api hidden><a href="#messages">축하 메시지</a></li>
       </ul>
       <a class="btn btn-small" href="#benefits">혜택 보기</a>
     </nav>
@@ -37,14 +37,14 @@
     <section id="hero" class="hero" aria-labelledby="hero-title">
       <h1 id="hero-title">10만좌 달성!</h1>
       <p class="hero-count">
-        <span class="count" data-count-to="100000">100,000</span><span class="unit">좌</span>
+        <span class="visually-hidden">100,000좌</span>
+        <span class="count" data-count-to="100000" aria-hidden="true">100,000</span><span class="unit" aria-hidden="true">좌</span>
       </p>
       <p class="hero-sub">고객님 덕분입니다</p>
       <p class="hero-lead">NH올원더풀카드와 함께해 주신 모든 분께 감사드립니다.</p>
       <div class="hero-actions">
         <a class="btn" href="#benefits">혜택 보기</a>
-        <!-- TODO(2-2): 축하 메시지 기능을 만들면 href를 guestbook.html로 바꾼다 -->
-        <a class="btn btn-line" href="#messages">축하 메시지 남기기</a>
+        <a class="btn btn-line" href="guestbook.html" data-needs-api hidden>축하 메시지 남기기</a>
       </div>
       <img class="hero-card"
            src="images/NH_10584_20260304-144935_ver.png"
@@ -144,10 +144,13 @@
       </ol>
     </section>
 
-    <!-- 6) 축하 메시지 (서버 기능은 2-2에서 추가) -->
-    <section id="messages" class="section" aria-labelledby="messages-title">
+    <!-- 6) 축하 메시지: 서버(api/guestbook.php)가 응답할 때만 보인다. 정적 호스팅에서는 통째로 숨겨진 채로 둔다 -->
+    <section id="messages" class="section" aria-labelledby="messages-title" data-needs-api hidden>
       <h2 id="messages-title">축하 메시지</h2>
       <p>올원더풀과 함께한 이야기를 남겨 주세요.</p>
+      <ol id="recent-messages" class="message-list" aria-label="최근 축하 메시지"></ol>
+      <p id="recent-empty" hidden>첫 번째 축하 메시지를 기다리고 있어요.</p>
+      <a class="btn" href="guestbook.html">메시지 남기기</a>
     </section>
 
   </main>
@@ -162,7 +165,7 @@
     </section>
     <!-- TODO(0단계 후속): 공식 홍보물 여부가 확인되면 아래 고지문을 바꾼다 (심의번호가 있으면 함께 표기) -->
     <p class="credit">이 페이지는 카드AX상품개발팀이 만든 10만좌 달성 기념 페이지이며, NH농협카드 공식 사이트가 아닙니다.</p>
-    <!-- TODO(2-2): 작은 글씨의 "관리자" 링크는 admin.html을 만든 뒤에 추가 -->
+    <p class="admin-link"><a href="admin.html">관리자</a></p>
   </footer>
 
   <script src="site.js"></script>
