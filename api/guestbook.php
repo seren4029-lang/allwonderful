@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /*
  * 공개 API (축하 메시지)
- *   GET  ?limit=20&before=<글 번호>  관리자가 공개한 글만 최신순으로. before보다 번호가 작은 글만.
+ *   GET  ?limit=20&before=<글 번호>  공개된 글만 최신순으로. before보다 번호가 작은 글만.
  *   POST {name, message, website}    글 저장. 저장하면 바로 공개된다 (website는 도배 방지용 함정 칸)
  */
 require __DIR__ . '/db.php';
@@ -79,7 +79,7 @@ function create_post(PDO $pdo): never
         fail('메시지는 1분에 하나씩 남길 수 있어요. 잠시 뒤에 다시 남겨 주세요.', 429);
     }
 
-    // 저장하면 바로 공개된다. 부적절한 글은 관리자가 비공개로 바꾸거나 삭제한다.
+    // 저장하면 바로 공개된다. 관리자 화면은 없다 (부적절한 글은 DB에서 직접 숨기거나 지운다).
     $insert = $pdo->prepare(
         'INSERT INTO guestbook (name, message, is_visible, ip_hash) VALUES (:name, :message, TRUE, :ip) RETURNING id'
     );

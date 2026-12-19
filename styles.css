@@ -1,7 +1,7 @@
 /*
  * NH올원더풀카드 10만좌 달성 기념 페이지 스타일 (3단계)
  * 카드 이미지의 파랑 → 초록 → 연두 그라데이션과 윗면이 둥근 아치 모양을 가져왔다.
- * 세 페이지(index, guestbook, admin)가 함께 쓴다. 색과 간격은 :root 토큰으로만 바꾼다.
+ * 두 페이지(index, guestbook)가 함께 쓴다. 색과 간격은 :root 토큰으로만 바꾼다.
  */
 
 :root {
@@ -324,11 +324,10 @@ details li { margin-bottom: 6px; }
 .page-sub .section { padding: 0 0 40px; }
 .page-sub h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 800; }
 
-#post-form, #login-form, #panel-view {
+#post-form {
   padding: clamp(20px, 4vw, 36px);
   background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow);
 }
-#panel-view { padding-top: clamp(20px, 4vw, 36px); }
 .page-sub .section > h2::before, .page-sub .section > h1::before { display: none; }   /* 하위 페이지는 아치 장식을 쓰지 않는다 */
 
 .form-field { display: block; margin: 20px 0; }
@@ -352,24 +351,6 @@ input[type="text"]:focus, input[type="password"]:focus, textarea:focus { border-
 
 #message-list { margin-top: 20px; }
 #more-btn { margin-top: 20px; }
-
-/* ---------------------------------------------------------- 관리자 (admin.html) */
-.page-admin main { max-width: 1100px; }
-.table-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; }
-table { border-collapse: collapse; width: 100%; font-size: 1em; background: #fff; }
-th, td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
-thead th { background: var(--mist); font-weight: 700; white-space: nowrap; }
-tbody tr:last-child td { border-bottom: 0; }
-td.msg { min-width: 220px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
-.pill { display: inline-block; padding: 2px 12px; border-radius: 999px; font-size: 1em; font-weight: 700; white-space: nowrap; }
-.pill-on { background: #d9f2e1; color: #0b5a2c; }
-.pill-off { background: #fde8d4; color: #7a3b00; }
-.row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.row-actions .btn { min-height: 48px; padding: 4px 16px; font-size: 1em; }
-.btn-danger { background: #fff; color: var(--error); border-color: var(--error); }
-.btn-danger:hover { background: var(--error); border-color: var(--error); color: #fff; box-shadow: none; }
-#panel-view label { display: inline-flex; align-items: center; gap: 8px; margin-left: 12px; min-height: 48px; }
-#panel-view input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--ow-green-deep); }
 
 /* ---------------------------------------------------------- 움직임 줄이기 */
 @media (prefers-reduced-motion: reduce) {

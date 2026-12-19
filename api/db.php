@@ -12,7 +12,6 @@ if (PHP_SAPI !== 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpa
 
 // 환경변수에만 두는 값. 이 이름들의 값은 코드, 화면, 응답 어디에도 쓰지 않는다.
 const ENV_NAMES = [
-    'ADMIN_PASSWORD',
     'DB_HOST',
     'DB_PORT',
     'DB_NAME',
@@ -133,14 +132,13 @@ function db(): PDO
     return $pdo;
 }
 
-/** guestbook, settings 표가 없으면 만든다. 이미 있으면 바로 끝낸다. */
+/** guestbook 표가 없으면 만든다. 이미 있으면 바로 끝낸다. */
 function ensure_schema(PDO $pdo): void
 {
-    $tablesExist = (int) $pdo->query(
-        "SELECT CASE WHEN to_regclass('public.guestbook') IS NOT NULL
-                      AND to_regclass('public.settings') IS NOT NULL THEN 1 ELSE 0 END"
+    $tableExists = (int) $pdo->query(
+        "SELECT CASE WHEN to_regclass('public.guestbook') IS NOT NULL THEN 1 ELSE 0 END"
     )->fetchColumn();
-    if ($tablesExist === 1) {
+    if ($tableExists === 1) {
         return;
     }
 
@@ -148,7 +146,8 @@ function ensure_schema(PDO $pdo): void
     // 동시에 여러 요청이 표를 만들려 할 때 서로 부딪치지 않게 한다.
     $pdo->exec('SELECT pg_advisory_xact_lock(26121902)');
 
-    // 새 글은 저장되는 즉시 공개(is_visible = TRUE)된다. 부적절한 글은 관리자가 비공개로 바꾸거나 삭제한다.
+    // 새 글은 저장되는 즉시 공개(is_visible = TRUE)된다. 관리자 화면은 없다. 부적절한 글은 DB에서 직접
+    // is_visible을 FALSE로 바꾸거나 지운다 (공개 API는 is_visible = TRUE인 글만 돌려준다).
     $pdo->exec(<<<'SQL'
         CREATE TABLE IF NOT EXISTS guestbook (
             id          SERIAL PRIMARY KEY,
@@ -160,24 +159,9 @@ function ensure_schema(PDO $pdo): void
         );
         CREATE INDEX IF NOT EXISTS guestbook_visible_idx ON guestbook (is_visible, id DESC);
         CREATE INDEX IF NOT EXISTS guestbook_ip_time_idx ON guestbook (ip_hash, created_at DESC);
-        CREATE TABLE IF NOT EXISTS settings (
-            "key"       VARCHAR(50) PRIMARY KEY,
-            "value"     TEXT        NOT NULL,
-            updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-        );
         SQL);
 
     $pdo->commit();
-}
-
-/** 설정 하나를 저장한다 (없으면 만들고, 있으면 고친다). 지금은 로그인 잠금 기록에만 쓴다. */
-function save_setting(PDO $pdo, string $key, string $value): void
-{
-    $stmt = $pdo->prepare(
-        'INSERT INTO settings ("key", "value") VALUES (:key, :value)
-         ON CONFLICT ("key") DO UPDATE SET "value" = EXCLUDED."value", updated_at = now()'
-    );
-    $stmt->execute(['key' => $key, 'value' => $value]);
 }
 
 /* ------------------------------------------------------------------ 입력 처리 */
@@ -249,12 +233,6 @@ function public_item(array $row): array
         'message' => (string) $row['message'],
         'ts' => (int) $row['ts'],
     ];
-}
-
-/** 관리자에게 보여줄 글 모양. */
-function admin_item(array $row): array
-{
-    return public_item($row) + ['is_visible' => (bool) $row['is_visible']];
 }
 
 /** 글 하나를 id로 읽는다. 없으면 null. */
