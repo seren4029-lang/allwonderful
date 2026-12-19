@@ -11,6 +11,9 @@
   <meta property="og:description" content="고객님 덕분에 NH올원더풀카드가 10만좌를 달성했습니다.">
   <!-- TODO(4단계): og:image와 og:url은 배포 주소가 정해지면 추가 -->
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -27,7 +30,6 @@
         <li><a href="#howto">이용 방법</a></li>
         <li data-needs-api hidden><a href="#messages">축하 메시지</a></li>
       </ul>
-      <a class="btn btn-small" href="#benefits">혜택 보기</a>
     </nav>
   </header>
 
@@ -35,21 +37,30 @@
 
     <!-- 1) 히어로 -->
     <section id="hero" class="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title">10만좌 달성!</h1>
-      <p class="hero-count">
-        <span class="visually-hidden">100,000좌</span>
-        <span class="count" data-count-to="100000" aria-hidden="true">100,000</span><span class="unit" aria-hidden="true">좌</span>
-      </p>
-      <p class="hero-sub">고객님 덕분입니다</p>
-      <p class="hero-lead">NH올원더풀카드와 함께해 주신 모든 분께 감사드립니다.</p>
-      <div class="hero-actions">
-        <a class="btn" href="#benefits">혜택 보기</a>
-        <a class="btn btn-line" href="guestbook.html" data-needs-api hidden>축하 메시지 남기기</a>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-title">10만좌 달성!</h1>
+          <p class="hero-count">
+            <span class="visually-hidden">100,000좌</span>
+            <span class="count" data-count-to="100000" aria-hidden="true">100,000</span><span class="unit" aria-hidden="true">좌</span>
+          </p>
+          <p class="hero-sub">고객님 덕분입니다</p>
+          <p class="hero-lead">NH올원더풀카드와 함께해 주신 모든 분께 감사드립니다.</p>
+          <div class="hero-actions">
+            <a class="btn" href="#benefits">혜택 보기</a>
+            <a class="btn btn-line" href="guestbook.html" data-needs-api hidden>축하 메시지 남기기</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-arch" aria-hidden="true"></div>
+          <div class="hero-float">
+            <img class="hero-card"
+                 src="images/NH_10584_20260304-144935_ver.png"
+                 width="320" height="508"
+                 alt="NH올원더풀카드 디자인. 파랑에서 초록으로 이어지는 그라데이션 카드">
+          </div>
+        </div>
       </div>
-      <img class="hero-card"
-           src="images/NH_10584_20260304-144935_ver.png"
-           width="320" height="508"
-           alt="NH올원더풀카드 디자인. 파랑에서 초록으로 이어지는 그라데이션 카드">
     </section>
 
     <!-- 2) 감사 인사 -->
@@ -84,12 +95,14 @@
     <!-- 4) 혜택 -->
     <section id="benefits" class="section" aria-labelledby="benefits-title">
       <h2 id="benefits-title">한 장의 카드로 두 가지 혜택</h2>
-      <p>할인 PACK과 적립 PACK 중 하나를 골라 쓰고, 선택은 매달 바꿀 수 있어요.</p>
-      <img class="benefit-visual"
-           src="images/images.jpeg"
-           width="399" height="501"
-           alt="NH올원더풀카드와 할인, 적립 문구. 한 장의 카드로 두 가지 혜택 경험"
-           loading="lazy">
+      <div class="benefit-intro">
+        <p>할인 PACK과 적립 PACK 중 하나를 골라 쓰고, 선택은 매달 바꿀 수 있어요.</p>
+        <img class="benefit-visual"
+             src="images/images.jpeg"
+             width="399" height="501"
+             alt="NH올원더풀카드와 할인, 적립 문구. 한 장의 카드로 두 가지 혜택 경험"
+             loading="lazy">
+      </div>
 
       <div class="benefit-grid">
         <!-- TODO(0단계 후속): 혜택 문구는 보도 기사 기준 초안. 공식 자료와 대조한 뒤 확정 -->

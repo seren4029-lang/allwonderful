@@ -50,7 +50,7 @@ api/admin.php      관리자 API: 로그인 후에만 동작
 ```
 
 - `db.php`가 환경변수 검사, PDO 연결, `guestbook`/`settings` 표 자동 생성을 맡는다. 다른 PHP는 이를 거쳐서만 DB에 접근한다. 브라우저에서 직접 열면 아무것도 출력하면 안 된다.
-- **새 글은 `is_visible = false`로 저장한다.** 공개 API는 `is_visible = true`인 글만 돌려준다. 관리자가 보이기를 눌러야 노출된다.
+- **새 글은 저장되는 즉시 공개(`is_visible = true`)된다** (사용자 결정, 2026-12-19; 처음의 "기본 숨김 + 관리자 승인"을 바꿨다). 공개 API는 `is_visible = true`인 글만 돌려주고, 관리자가 사후에 "비공개로" 바꾸거나 삭제한다. 개인정보 거부·1분 1글 제한·함정 칸은 유지한다. 임의로 다시 승인제로 되돌리지 않는다.
 - 이름·내용에 숫자가 연속 11자리 이상이면 거부한다 (전화·카드·계좌번호 방지). 입력칸 위에 개인정보를 쓰지 말라는 안내를 둔다.
 - 관리자 API는 전부 `POST` + JSON `{action: ...}`이고 요청마다 `X-Requested-With: allwonderful-admin` 헤더가 있어야 한다 (`admin.html`이 붙인다). 세션 쿠키 이름은 `ow_admin`이다. `login`, `logout`, `status` 외에는 로그인한 세션이 필요하다. 로그인 실패 기록은 `settings` 표의 `login_lock:<IP해시 앞 16자>` 키에 저장한다.
 - 같은 IP는 1분에 글 1개. `client_ip()`는 `REMOTE_ADDR`이 내부 주소일 때만 `X-Forwarded-For`의 마지막 공인 주소를 쓴다. IP는 해시로만 저장한다.

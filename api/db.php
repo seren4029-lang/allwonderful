@@ -148,13 +148,13 @@ function ensure_schema(PDO $pdo): void
     // 동시에 여러 요청이 표를 만들려 할 때 서로 부딪치지 않게 한다.
     $pdo->exec('SELECT pg_advisory_xact_lock(26121902)');
 
-    // 새 글은 기본으로 비공개(is_visible = FALSE)다. 관리자가 보이기를 눌러야 방문자에게 보인다.
+    // 새 글은 저장되는 즉시 공개(is_visible = TRUE)된다. 부적절한 글은 관리자가 비공개로 바꾸거나 삭제한다.
     $pdo->exec(<<<'SQL'
         CREATE TABLE IF NOT EXISTS guestbook (
             id          SERIAL PRIMARY KEY,
             name        VARCHAR(20)  NOT NULL,
             message     VARCHAR(200) NOT NULL,
-            is_visible  BOOLEAN      NOT NULL DEFAULT FALSE,
+            is_visible  BOOLEAN      NOT NULL DEFAULT TRUE,
             ip_hash     CHAR(64)     NOT NULL,
             created_at  TIMESTAMPTZ  NOT NULL DEFAULT now()
         );

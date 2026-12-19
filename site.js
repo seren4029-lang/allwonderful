@@ -1,6 +1,7 @@
 /*
  * 모든 페이지가 함께 쓰는 동작.
  *   - 헤더 배경 전환, 모바일 메뉴
+ *   - 히어로 카드 기울임 (.hero-card)
  *   - 숫자 카운트업 (.count[data-count-to])
  *   - 이용 방법 단계 점등 (.steps)
  *   - 홈의 축하 메시지 미리보기 (#recent-messages). 서버가 없으면 관련 요소를 계속 숨겨 둔다.
@@ -48,6 +49,22 @@
     window.matchMedia('(min-width: 861px)').addEventListener('change', (event) => {
       if (event.matches) setOpen(false);
     });
+  }
+
+  /* ---------------------------------------------------------- 히어로 카드 기울임 */
+  const tiltArea = document.querySelector('.hero-visual');
+  const tiltCard = document.querySelector('.hero-card');
+  if (tiltArea && tiltCard && !reduceMotion) {
+    const MAX_DEG = 9;
+    const setTilt = (x, y) => {
+      tiltCard.style.setProperty('--ry', (x * MAX_DEG * 2).toFixed(1) + 'deg');
+      tiltCard.style.setProperty('--rx', (-y * MAX_DEG * 2).toFixed(1) + 'deg');
+    };
+    tiltArea.addEventListener('pointermove', (event) => {
+      const r = tiltArea.getBoundingClientRect();
+      setTilt((event.clientX - r.left) / r.width - 0.5, (event.clientY - r.top) / r.height - 0.5);
+    });
+    ['pointerleave', 'pointercancel', 'pointerup'].forEach((name) => tiltArea.addEventListener(name, () => setTilt(0, 0)));
   }
 
   /* ---------------------------------------------------------- 숫자 카운트업 */

@@ -4,7 +4,7 @@ declare(strict_types=1);
 /*
  * 공개 API (축하 메시지)
  *   GET  ?limit=20&before=<글 번호>  관리자가 공개한 글만 최신순으로. before보다 번호가 작은 글만.
- *   POST {name, message, website}    글 저장. 새 글은 비공개로 저장된다 (website는 도배 방지용 함정 칸)
+ *   POST {name, message, website}    글 저장. 저장하면 바로 공개된다 (website는 도배 방지용 함정 칸)
  */
 require __DIR__ . '/db.php';
 
@@ -54,7 +54,7 @@ function create_post(PDO $pdo): never
 
     // 함정 칸이 채워져 있으면 사람이 아니다. 성공한 척 응답하고 저장하지 않는다.
     if (!empty($body['website'])) {
-        json_response(['ok' => true, 'pending' => true], 200);
+        json_response(['ok' => true, 'item' => null], 200);
     }
 
     $name = clean_text($body['name'] ?? null);
@@ -79,11 +79,12 @@ function create_post(PDO $pdo): never
         fail('메시지는 1분에 하나씩 남길 수 있어요. 잠시 뒤에 다시 남겨 주세요.', 429);
     }
 
-    // 비공개(is_visible = false)로 저장한다. 관리자가 확인한 뒤에 공개한다.
+    // 저장하면 바로 공개된다. 부적절한 글은 관리자가 비공개로 바꾸거나 삭제한다.
     $insert = $pdo->prepare(
-        'INSERT INTO guestbook (name, message, is_visible, ip_hash) VALUES (:name, :message, FALSE, :ip)'
+        'INSERT INTO guestbook (name, message, is_visible, ip_hash) VALUES (:name, :message, TRUE, :ip) RETURNING id'
     );
     $insert->execute(['name' => $name, 'message' => $message, 'ip' => $ipHash]);
 
-    json_response(['ok' => true, 'pending' => true], 201);
+    $row = find_guestbook_row($pdo, (int) $insert->fetchColumn());
+    json_response(['ok' => true, 'item' => $row === null ? null : public_item($row)], 201);
 }
